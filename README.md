@@ -46,40 +46,128 @@ The `prisma` directory contains the Prisma schema.
 
 ## First steps
 
-To get started with this project, follow these steps:
+To get started with this project, follow these steps in order:
 
-1. Clone the repository.
-2. Install the dependencies for the frontend and backend:
+### 1. Clone the repository
+
+```sh
+git clone <repository-url>
+cd AI4Devs-backend-2510-Sr
+```
+
+### 2. Set up and start the database with Docker
+
+```sh
+# From the project root directory
+docker-compose up -d
+```
+
+This will start PostgreSQL in a Docker container in the background.
+
+### 3. Configure environment variables
+
+Make sure you have a `.env` file in the `backend/` directory with the following configuration:
+
+```env
+DATABASE_URL="postgresql://postgres:password@localhost:5432/mydatabase"
+PORT=3010
+```
+
+### 4. Install backend dependencies
+
+```sh
+cd backend
+npm install
+```
+
+### 5. Set up Prisma and database
+
+```sh
+# Generate Prisma client
+npx prisma generate
+
+# Apply migrations to the database
+npx prisma migrate dev
+
+# Populate the database with initial data (seed)
+npm run seed
+```
+
+**Note:** The `npm run seed` command runs the script configured in `package.json` that uses `ts-node` to execute the `prisma/seed.ts` file.
+
+### 6. Start the backend server
+
+In a terminal, run:
+
+```sh
+cd backend
+npm run dev
+```
+
+The backend server will be running in development mode at http://localhost:3010 with auto-reload.
+
+**Alternative for production:**
+```sh
+cd backend
+npm run build
+npm start
+```
+
+### 7. Install frontend dependencies
+
+In a new terminal, run:
 
 ```sh
 cd frontend
 npm install
+```
 
-cd ../backend
-npm install
-```
-3. Build the backend server:
-```
-cd backend
-npm run build
-````
-4. Start the backend server:
-```
-cd backend
-npm start
-```
-5. In a new terminal window, build the frontend server:
-```
-cd frontend
-npm run build
-```
-6. Start the frontend server:
-```
+**Note:** This will install all dependencies including the new drag & drop libraries:
+- `@dnd-kit/core`
+- `@dnd-kit/sortable`
+- `@dnd-kit/utilities`
+
+### 8. Start the frontend server
+
+```sh
 cd frontend
 npm start
 ```
 
-The backend server will be running at http://localhost:3010 and the frontend will be available at http://localhost:3000.
+The frontend will be available at http://localhost:3000 and will open automatically in your browser.
+
+### URL Summary
+
+- **Backend API:** http://localhost:3010
+- **Frontend:** http://localhost:3000
+- **PostgreSQL:** localhost:5432
+
+### Useful Commands
+
+**Backend:**
+```sh
+cd backend
+npm run dev          # Start in development mode with auto-reload
+npm run build        # Compile TypeScript
+npm start            # Start in production mode
+npm run seed         # Run database seed
+npx prisma studio    # Open Prisma Studio to view/edit data
+```
+
+**Frontend:**
+```sh
+cd frontend
+npm start            # Start development server
+npm run build        # Create production build
+npm test             # Run tests
+```
+
+**Docker:**
+```sh
+docker-compose up -d     # Start database in background
+docker-compose down      # Stop and remove containers
+docker-compose logs -f   # View container logs
+```
 
 ## Docker and PostgreSQL
 
@@ -109,18 +197,26 @@ To stop the Docker container, run the following command:
 ```
 docker-compose down
 ```
-To generate the database using Prisma, follow these steps:
+### Details about Prisma and Migrations
 
-1. Make sure that the .env file in the root directory of the backend contains the DATABASE_URL variable with the correct connection string to your PostgreSQL database. If it doesn’t work, try replacing the full URL directly in schema.prisma, in the url variable.
+The project uses Prisma as an ORM to manage the database. Migrations are located in `backend/prisma/migrations/` and are automatically applied when you run `npx prisma migrate dev`.
 
-2. Open a terminal and navigate to the backend directory where the schema.prisma and seed.ts files are located.
+**Important notes about the seed:**
+- The `prisma/seed.ts` file is configured to use `upsert` instead of `create`, making it idempotent (can be run multiple times without duplicating data).
+- The seed creates essential data for the system to function:
+  - Companies
+  - Positions with `Published` status and `isVisible: true`
+  - Interview flows (InterviewFlows)
+  - Interview steps (InterviewSteps)
+  - Interview types (InterviewTypes)
+  - Interview results (InterviewResults): Pendiente, En Revisión, Aceptado, Rechazado
+  - Employees
 
-3. Run the following commands to generate the Prisma structure, apply migrations to your database, and populate it with sample data:
+If you need to reset the database from scratch:
 
-```
-npx prisma generate
-npx prisma migrate dev
-ts-node seed.ts
+```sh
+cd backend
+npx prisma migrate reset  # Drops data, applies migrations and runs seed
 ```
 
 Once you have completed all the steps, you should be able to save new candidates, both via web and via API, view them in the database, and retrieve them using GET by ID.
@@ -207,39 +303,128 @@ El directorio `prisma` contiene el esquema de Prisma.
 
 ## Primeros Pasos
 
-Para comenzar con este proyecto, sigue estos pasos:
+Para comenzar con este proyecto, sigue estos pasos en orden:
 
-1. Clona el repositorio.
-2. Instala las dependencias para el frontend y el backend:
+### 1. Clonar el repositorio
+
+```sh
+git clone <url-del-repositorio>
+cd AI4Devs-backend-2510-Sr
+```
+
+### 2. Configurar y levantar la base de datos con Docker
+
+```sh
+# Desde el directorio raíz del proyecto
+docker-compose up -d
+```
+
+Esto iniciará PostgreSQL en un contenedor Docker en segundo plano.
+
+### 3. Configurar variables de entorno
+
+Asegúrate de tener un archivo `.env` en el directorio `backend/` con la siguiente configuración:
+
+```env
+DATABASE_URL="postgresql://postgres:password@localhost:5432/mydatabase"
+PORT=3010
+```
+
+### 4. Instalar dependencias del backend
+
+```sh
+cd backend
+npm install
+```
+
+### 5. Configurar Prisma y la base de datos
+
+```sh
+# Generar el cliente de Prisma
+npx prisma generate
+
+# Aplicar las migraciones a la base de datos
+npx prisma migrate dev
+
+# Poblar la base de datos con datos iniciales (seed)
+npm run seed
+```
+
+**Nota:** El comando `npm run seed` ejecuta el script configurado en `package.json` que utiliza `ts-node` para ejecutar el archivo `prisma/seed.ts`.
+
+### 6. Iniciar el servidor backend
+
+En una terminal, ejecuta:
+
+```sh
+cd backend
+npm run dev
+```
+
+El servidor backend estará corriendo en modo desarrollo en http://localhost:3010 con recarga automática.
+
+**Alternativa para producción:**
+```sh
+cd backend
+npm run build
+npm start
+```
+
+### 7. Instalar dependencias del frontend
+
+En una nueva terminal, ejecuta:
+
 ```sh
 cd frontend
 npm install
+```
 
-cd ../backend
-npm install
-```
-3. Construye el servidor backend:
-```
-cd backend
-npm run build
-````
-4. Inicia el servidor backend:
-```
-cd backend
-npm start
-```
-5. En una nueva ventana de terminal, construye el servidor frontend:
-```
-cd frontend
-npm run build
-```
-6. Inicia el servidor frontend:
-```
+**Nota:** Esto instalará todas las dependencias incluyendo las nuevas librerías para drag & drop:
+- `@dnd-kit/core`
+- `@dnd-kit/sortable`
+- `@dnd-kit/utilities`
+
+### 8. Iniciar el servidor frontend
+
+```sh
 cd frontend
 npm start
 ```
 
-El servidor backend estará corriendo en http://localhost:3010 y el frontend estará disponible en http://localhost:3000.
+El frontend estará disponible en http://localhost:3000 y se abrirá automáticamente en tu navegador.
+
+### Resumen de URLs
+
+- **Backend API:** http://localhost:3010
+- **Frontend:** http://localhost:3000
+- **PostgreSQL:** localhost:5432
+
+### Comandos útiles
+
+**Backend:**
+```sh
+cd backend
+npm run dev          # Iniciar en modo desarrollo con recarga automática
+npm run build        # Compilar TypeScript
+npm start            # Iniciar en modo producción
+npm run seed         # Ejecutar seed de la base de datos
+npx prisma studio    # Abrir Prisma Studio para ver/editar datos
+```
+
+**Frontend:**
+```sh
+cd frontend
+npm start            # Iniciar servidor de desarrollo
+npm run build        # Crear build de producción
+npm test             # Ejecutar tests
+```
+
+**Docker:**
+```sh
+docker-compose up -d     # Iniciar base de datos en segundo plano
+docker-compose down      # Detener y eliminar contenedores
+docker-compose logs -f   # Ver logs de los contenedores
+```
 
 ## Docker y PostgreSQL
 
@@ -267,18 +452,51 @@ Para detener el contenedor Docker, ejecuta el siguiente comando:
 docker-compose down
 ```
 
-Para generar la base de datos utilizando Prisma, sigue estos pasos:
+### Detalles sobre Prisma y Migraciones
 
-1. Asegúrate de que el archivo `.env` en el directorio raíz del backend contenga la variable `DATABASE_URL` con la cadena de conexión correcta a tu base de datos PostgreSQL. Si no te funciona, prueba a reemplazar la URL completa directamente en `schema.prisma`, en la variable `url`.
+El proyecto utiliza Prisma como ORM para gestionar la base de datos. Las migraciones se encuentran en `backend/prisma/migrations/` y se aplican automáticamente cuando ejecutas `npx prisma migrate dev`.
 
-2. Abre una terminal y navega al directorio del backend donde se encuentra el archivo `schema.prisma` y `seed.ts`.
+**Notas importantes sobre el seed:**
+- El archivo `prisma/seed.ts` está configurado para usar `upsert` en lugar de `create`, lo que lo hace idempotente (puede ejecutarse múltiples veces sin duplicar datos).
+- El seed crea datos esenciales para el funcionamiento del sistema:
+  - Empresas (Companies)
+  - Posiciones (Positions) con estado `Published` e `isVisible: true`
+  - Flujos de entrevista (InterviewFlows)
+  - Pasos de entrevista (InterviewSteps)
+  - Tipos de entrevista (InterviewTypes)
+  - Resultados de entrevista (InterviewResults): Pendiente, En Revisión, Aceptado, Rechazado
+  - Empleados (Employees)
 
-3. Ejecuta los siguientes comandos para generar la estructura de prisma, las migraciones a tu base de datos y poblarla con datos de ejemplo:
+Si necesitas reiniciar la base de datos desde cero:
+
+```sh
+cd backend
+npx prisma migrate reset  # Elimina datos, aplica migraciones y ejecuta seed
 ```
-npx prisma generate
-npx prisma migrate dev
-ts-node seed.ts
-```
+
+## Funcionalidades Implementadas
+
+### Gestión de Candidatos con Vista Kanban
+
+El sistema incluye una vista Kanban para gestionar candidatos por posición, organizados según el estado de sus entrevistas:
+
+- **Vista Kanban por Posición:** Visualización de candidatos organizados en columnas según su estado (Pendiente, En Revisión, Aceptado, Rechazado)
+- **Drag & Drop:** Arrastra y suelta tarjetas de candidatos entre columnas para actualizar su estado automáticamente
+- **Actualización en Tiempo Real:** Los cambios se sincronizan inmediatamente con el backend
+- **Feedback Visual:** Indicadores visuales durante el arrastre y al soltar tarjetas
+
+### Endpoints Principales
+
+- `GET /positions/:id/candidates` - Obtener candidatos por posición
+- `PUT /candidates/:id/stage` - Actualizar estado del candidato (usado en drag & drop)
+- `GET /interview-results` - Obtener todos los resultados de entrevista disponibles
+
+### Acceso a la Vista Kanban
+
+1. Accede al frontend en http://localhost:3000
+2. Navega al menú "Gestión de Candidatos"
+3. Selecciona una posición del dropdown
+4. Visualiza y gestiona los candidatos arrastrándolos entre columnas
 
 Una vez has dado todos los pasos, deberías poder guardar nuevos candidatos, tanto via web, como via API, verlos en la base de datos y obtenerlos mediante GET por id.
 

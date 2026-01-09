@@ -3,6 +3,15 @@ import express from 'express';
 import { PrismaClient } from '@prisma/client';
 import dotenv from 'dotenv';
 import candidateRoutes from './routes/candidateRoutes';
+import positionRoutes from './routes/positionRoutes';
+import companyRoutes from './routes/companyRoutes';
+import employeeRoutes from './routes/employeeRoutes';
+import interviewTypeRoutes from './routes/interviewTypeRoutes';
+import interviewFlowRoutes from './routes/interviewFlowRoutes';
+import interviewStepRoutes from './routes/interviewStepRoutes';
+import applicationRoutes from './routes/applicationRoutes';
+import interviewRoutes from './routes/interviewRoutes';
+import interviewResultRoutes from './routes/interviewResultRoutes';
 import { uploadFile } from './application/services/fileUploadService';
 import cors from 'cors';
 
@@ -38,6 +47,29 @@ app.use(cors({
 
 // Import and use candidateRoutes
 app.use('/candidates', candidateRoutes);
+
+// Import and use positionRoutes
+app.use('/positions', positionRoutes);
+
+// Import and use companyRoutes
+app.use('/companies', companyRoutes);
+
+// Import and use employeeRoutes
+app.use('/employees', employeeRoutes);
+
+// Import and use interview routes
+app.use('/interview-types', interviewTypeRoutes);
+app.use('/interview-flows', interviewFlowRoutes);
+app.use('/interview-steps', interviewStepRoutes);
+
+// Import and use application routes
+app.use('/applications', applicationRoutes);
+
+// Import and use interview routes
+app.use('/interviews', interviewRoutes);
+
+// Import and use interview result routes
+app.use('/interview-results', interviewResultRoutes);
 
 // Route for file uploads
 app.post('/upload', uploadFile);

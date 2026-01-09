@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Form, Button, Alert, InputGroup, FormControl, Card, Container, Row, Col } from 'react-bootstrap';
 import { Trash } from 'react-bootstrap-icons';
 import FileUploader from './FileUploader';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
+import { getPositions } from '../services/positionService';
 
 const AddCandidateForm = () => {
     const [candidate, setCandidate] = useState({
@@ -12,12 +13,31 @@ const AddCandidateForm = () => {
         email: '',
         phone: '',
         address: '',
+        positionId: '',
         educations: [],
         workExperiences: [],
         cv: null
     });
+    const [positions, setPositions] = useState([]);
+    const [loadingPositions, setLoadingPositions] = useState(false);
     const [error, setError] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
+
+    useEffect(() => {
+        const loadPositions = async () => {
+            setLoadingPositions(true);
+            try {
+                const positionsData = await getPositions();
+                setPositions(positionsData);
+            } catch (error) {
+                console.error('Error al cargar posiciones:', error);
+                setError('Error al cargar las posiciones disponibles');
+            } finally {
+                setLoadingPositions(false);
+            }
+        };
+        loadPositions();
+    }, []);
 
     const handleInputChange = (e, index, section) => {
         const updatedSection = [...candidate[section]];
@@ -55,6 +75,7 @@ const AddCandidateForm = () => {
         try {
             const candidateData = {
                 ...candidate,
+                positionId: candidate.positionId || undefined,
                 cv: candidate.cv ? {
                     filePath: candidate.cv.filePath,
                     fileType: candidate.cv.fileType
@@ -153,6 +174,28 @@ const AddCandidateForm = () => {
                                     className="form-control shadow-sm"
                                 />
                             </Form.Group>
+                            <Form.Group controlId="positionId">
+                                <Form.Label>Posición a la que se postula</Form.Label>
+                                <Form.Control
+                                    as="select"
+                                    name="positionId"
+                                    value={candidate.positionId}
+                                    onChange={(e) => setCandidate({ ...candidate, positionId: e.target.value ? parseInt(e.target.value) : '' })}
+                                    className="form-control shadow-sm"
+                                    required
+                                >
+                                    <option value="">Seleccione una posición</option>
+                                    {loadingPositions ? (
+                                        <option>Cargando posiciones...</option>
+                                    ) : (
+                                        positions.map((position) => (
+                                            <option key={position.id} value={position.id}>
+                                                {position.title} - {position.company} ({position.location})
+                                            </option>
+                                        ))
+                                    )}
+                                </Form.Control>
+                            </Form.Group>
                         </Col>
                         <Col md={6}>
                             <Form.Group controlId="cv">
@@ -240,6 +283,23 @@ const AddCandidateForm = () => {
                                                 onChange={(e) => handleInputChange(e, index, 'workExperiences')}
                                                 className="form-control shadow-sm"
                                             />
+                                        </Col>
+                                    </Row>
+                                    <Row className="mt-2">
+                                        <Col md={12}>
+                                            <FormControl
+                                                as="textarea"
+                                                rows={3}
+                                                placeholder="Descripción de las responsabilidades y logros"
+                                                name="description"
+                                                value={experience.description || ''}
+                                                onChange={(e) => handleInputChange(e, index, 'workExperiences')}
+                                                className="form-control shadow-sm"
+                                                maxLength={200}
+                                            />
+                                            <small className="text-muted">
+                                                {experience.description ? experience.description.length : 0}/200 caracteres
+                                            </small>
                                         </Col>
                                     </Row>
                                     <Row className="mt-2">

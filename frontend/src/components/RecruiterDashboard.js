@@ -11,11 +11,21 @@ const RecruiterDashboard = () => {
             </div>
             <h1 className="mb-4 text-center">Dashboard del Reclutador</h1>
             <Row>
-                <Col md={6}>
+                <Col md={6} className="mb-3">
                     <Card className="shadow p-4">
                         <h5 className="mb-4">Añadir Candidato</h5>
                         <Link to="/add-candidate">
-                            <Button variant="primary" className="btn-block">Añadir Nuevo Candidato</Button>
+                            <Button variant="primary" className="btn-block w-100">Añadir Nuevo Candidato</Button>
+                        </Link>
+                    </Card>
+                </Col>
+                <Col md={6} className="mb-3">
+                    <Card className="shadow p-4">
+                        <h5 className="mb-4">Gestión de Candidatos</h5>
+                        <Link to="/candidates-kanban">
+                            <Button variant="primary" className="btn-block w-100">
+                                Ver Candidatos por Posición
+                            </Button>
                         </Link>
                     </Card>
                 </Col>

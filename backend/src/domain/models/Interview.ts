@@ -8,7 +8,7 @@ export class Interview {
     interviewStepId: number;
     employeeId: number;
     interviewDate: Date;
-    result?: string;
+    resultId?: number;
     score?: number;
     notes?: string;
 
@@ -18,7 +18,7 @@ export class Interview {
         this.interviewStepId = data.interviewStepId;
         this.employeeId = data.employeeId;
         this.interviewDate = new Date(data.interviewDate);
-        this.result = data.result;
+        this.resultId = data.resultId;
         this.score = data.score;
         this.notes = data.notes;
     }
@@ -29,7 +29,7 @@ export class Interview {
             interviewStepId: this.interviewStepId,
             employeeId: this.employeeId,
             interviewDate: this.interviewDate,
-            result: this.result,
+            resultId: this.resultId,
             score: this.score,
             notes: this.notes,
         };

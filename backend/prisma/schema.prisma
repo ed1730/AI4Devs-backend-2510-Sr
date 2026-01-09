@@ -138,13 +138,21 @@ model Application {
   interviews           Interview[]
 }
 
+model InterviewResult {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique
+  description String?
+  interviews  Interview[]
+}
+
 model Interview {
   id               Int            @id @default(autoincrement())
   applicationId    Int
   interviewStepId  Int
   employeeId       Int
   interviewDate    DateTime
-  result           String?
+  resultId         Int?
+  result           InterviewResult? @relation(fields: [resultId], references: [id])
   score            Int?
   notes            String?
   application      Application    @relation(fields: [applicationId], references: [id])

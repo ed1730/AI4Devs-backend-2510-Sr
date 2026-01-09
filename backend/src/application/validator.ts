@@ -6,8 +6,18 @@ const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 //Length validations according to the database schema
 
 const validateName = (name: string) => {
-    if (!name || name.length < 2 || name.length > 100 || !NAME_REGEX.test(name)) {
-        throw new Error('Invalid name');
+    if (!name || typeof name !== 'string') {
+        throw new Error('Invalid name: name is required and must be a string');
+    }
+    const trimmedName = name.trim();
+    if (trimmedName.length < 2) {
+        throw new Error('Invalid name: name must be at least 2 characters long');
+    }
+    if (trimmedName.length > 100) {
+        throw new Error('Invalid name: name must be at most 100 characters long');
+    }
+    if (!NAME_REGEX.test(trimmedName)) {
+        throw new Error('Invalid name: name can only contain letters, spaces, and Spanish accented characters');
     }
 };
 
@@ -18,8 +28,19 @@ const validateEmail = (email: string) => {
 };
 
 const validatePhone = (phone: string) => {
-    if (phone && !PHONE_REGEX.test(phone)) {
-        throw new Error('Invalid phone');
+    if (!phone || typeof phone !== 'string') {
+        return; // Phone is optional
+    }
+    // Remove spaces, dashes, and other non-numeric characters
+    const cleanedPhone = phone.trim().replace(/[\s\-\(\)]/g, '');
+    
+    // If after cleaning it's empty, it's valid (optional field)
+    if (cleanedPhone === '') {
+        return;
+    }
+    
+    if (!PHONE_REGEX.test(cleanedPhone)) {
+        throw new Error('Invalid phone: phone must start with 6, 7, or 9 and have exactly 9 digits (e.g., 656874937)');
     }
 };
 
@@ -83,6 +104,24 @@ export const validateCandidateData = (data: any) => {
         return;
     }
 
+    // Trim and validate names
+    if (data.firstName && typeof data.firstName === 'string') {
+        data.firstName = data.firstName.trim();
+    }
+    if (data.lastName && typeof data.lastName === 'string') {
+        data.lastName = data.lastName.trim();
+    }
+    
+    // Clean and normalize phone number
+    if (data.phone && typeof data.phone === 'string') {
+        // Remove spaces, dashes, and parentheses before validation
+        data.phone = data.phone.trim().replace(/[\s\-\(\)]/g, '');
+        // If empty after cleaning, set to undefined
+        if (data.phone === '') {
+            data.phone = undefined;
+        }
+    }
+    
     validateName(data.firstName); 
     validateName(data.lastName); 
     validateEmail(data.email);
@@ -103,5 +142,12 @@ export const validateCandidateData = (data: any) => {
 
     if (data.cv && Object.keys(data.cv).length > 0) {
         validateCV(data.cv);
+    }
+
+    // Validar positionId si se proporciona
+    if (data.positionId !== undefined) {
+        if (typeof data.positionId !== 'number' || isNaN(data.positionId) || data.positionId <= 0) {
+            throw new Error('Invalid positionId: must be a positive number');
+        }
     }
 };
